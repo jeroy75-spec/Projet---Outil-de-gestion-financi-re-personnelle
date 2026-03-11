@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page">
+  <div class="card">
+    <h1>Supprimer le budget</h1>
+    <p>Confirmer la suppression du budget :</p>
+    <p><b>{{ budget.category.name }}</b> — <b>{{ budget.month_label }}</b> — <b>{{ budget.amount }}</b></p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button class="btn-danger" type="submit">Supprimer</button>
+        <a class="btn-soft" href="{% url 'finance:budget_detail' budget.pk %}">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .page{max-width:720px;margin:0 auto;padding:24px}
+  .card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);border-radius:16px;padding:18px}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .btn-soft,.btn-danger{padding:10px 12px;border-radius:12px;text-decoration:none;border:none;cursor:pointer;display:inline-block}
+  .btn-soft{background:rgba(255,255,255,.10);color:white}
+  .btn-danger{background:rgba(248,113,113,.9);color:white}
+</style>
+{% endblock %}

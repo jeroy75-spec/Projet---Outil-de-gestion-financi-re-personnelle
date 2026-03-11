@@ -1,0 +1,178 @@
+{% extends "finance/base.html" %}
+{% load static %}
+
+{% block title %}Ajouter une transaction – Soyons riche{% endblock %}
+
+{% block content %}
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="tag">Soyons riche</div>
+      <h1>Ajouter une transaction</h1>
+      <div class="sub">Ajoute un revenu ou une dépense. Propre, rapide, sans casser tes stats.</div>
+    </div>
+
+    <div class="actions">
+      <a class="btn" href="{% url 'finance:dashboard' %}">← Retour dashboard</a>
+      <a class="btn" href="{% url 'finance:transaction_list' %}">📄 Toutes les transactions</a>
+      <a class="btn" href="{% url 'finance:add_category' %}">＋ Catégorie</a>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Formulaire</h2>
+        <span class="pill"><span class="dot"></span> validation</span>
+      </div>
+
+      <div class="muted small">
+        Astuce : date = <b>AAAA-MM-JJ</b>, montant ex: <b>12.50</b>. Le signe est géré par le type.
+      </div>
+
+      <div style="height:1px; background: rgba(255,255,255,.10); margin: 12px 0;"></div>
+
+      {% if form.non_field_errors %}
+        <div class="card" style="border-color: rgba(251,113,133,.30); background: rgba(251,113,133,.10);">
+          <b>Oups :</b>
+          <ul style="margin:6px 0 0 18px;">
+            {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div style="height:12px;"></div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="grid2" style="gap:12px;">
+          <div class="field">
+            <label>Type</label>
+            {{ form.kind }}
+            {% if form.kind.errors %}
+              <div class="muted small" style="color:#ffe4e6;">{{ form.kind.errors }}</div>
+            {% endif %}
+            <div class="muted small" style="margin-top:6px;">
+              <span class="pill"><span class="dot good"></span> income</span>
+              <span class="pill"><span class="dot bad"></span> expense</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Catégorie</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+              <div class="muted small" style="color:#ffe4e6;">{{ form.category.errors }}</div>
+            {% endif %}
+            <div class="muted small" style="margin-top:6px;">
+              La catégorie doit matcher le type.
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Date</label>
+            {{ form.date }}
+            {% if form.date.errors %}
+              <div class="muted small" style="color:#ffe4e6;">{{ form.date.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field">
+            <label>Montant</label>
+            {{ form.amount }}
+            {% if form.amount.errors %}
+              <div class="muted small" style="color:#ffe4e6;">{{ form.amount.errors }}</div>
+            {% endif %}
+            <div class="muted small" style="margin-top:6px;">Tu entres un montant positif (ex: 25.00).</div>
+          </div>
+
+          <div class="field" style="grid-column:1 / -1;">
+            <label>Note (optionnel)</label>
+            {{ form.note }}
+            {% if form.note.errors %}
+              <div class="muted small" style="color:#ffe4e6;">{{ form.note.errors }}</div>
+            {% endif %}
+            <div class="muted small" style="margin-top:6px;">
+              Ex : “Épicerie Costco”, “Salaire”, “Essence”.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn primary" type="submit">✅ Enregistrer</button>
+          <a class="btn" href="{% url 'finance:dashboard' %}">Annuler</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Ce qui est important</h2>
+        <span class="pill"><span class="dot"></span> discipline</span>
+      </div>
+
+      <div class="muted">
+        Une app finance fiable = <b>données propres</b>. Si tu laisses passer des erreurs, ton dashboard devient inutile.
+      </div>
+
+      <div style="height:1px; background: rgba(255,255,255,.10); margin: 12px 0;"></div>
+
+      <ul class="muted" style="margin:0 0 0 18px; line-height:1.7;">
+        <li><b>Type ↔ Catégorie</b> : sinon tes stats mentent.</li>
+        <li><b>Montant</b> : toujours positif (le type fait le signe).</li>
+        <li><b>Note</b> : courte + searchable (dans 2 mois tu vas te remercier).</li>
+        <li><b>Simple</b> : 8–12 catégories max au début.</li>
+      </ul>
+
+      {% if recent_transactions %}
+        <div style="height:1px; background: rgba(255,255,255,.10); margin: 12px 0;"></div>
+
+        <div class="card-head">
+          <h2>Dernières transactions</h2>
+          <span class="pill"><span class="dot"></span> check</span>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Catégorie</th>
+                <th>Type</th>
+                <th>Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in recent_transactions %}
+                <tr>
+                  <td>{{ t.date }}</td>
+                  <td>{{ t.category.name }}</td>
+                  <td>
+                    {% if t.kind == 'income' %}
+                      <span class="pill"><span class="dot good"></span> income</span>
+                    {% else %}
+                      <span class="pill"><span class="dot bad"></span> expense</span>
+                    {% endif %}
+                  </td>
+                  <td class="amount {% if t.kind == 'income' %}good{% else %}bad{% endif %}">
+                    {% if t.kind == 'income' %}+{% else %}-{% endif %}
+                    {{ t.amount|floatformat:2 }} $
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // micro-UX: si le user arrive ici et qu'il veut enchaîner, on focus le montant
+  const amount = document.querySelector('input[name="amount"]');
+  if (amount) amount.focus();
+</script>
+{% endblock %}

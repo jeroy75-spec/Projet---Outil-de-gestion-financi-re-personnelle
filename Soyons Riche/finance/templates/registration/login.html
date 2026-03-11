@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion – Soyons riche</title>
+  <style>
+    body{margin:0;font-family:system-ui;background:#0b1020;color:#f3f4f6;display:grid;place-items:center;min-height:100vh;padding:20px}
+    .card{width:min(420px,100%);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px}
+    h1{margin:0 0 10px;font-size:22px}
+    p{color:#b6bfd6;margin:0 0 14px}
+    label{display:block;margin:10px 0 6px;color:#b6bfd6;font-weight:700;font-size:12px}
+    input{width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.18);color:#f3f4f6}
+    .btn{margin-top:14px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid rgba(99,102,241,.35);background:rgba(99,102,241,.25);color:#f3f4f6;font-weight:800;cursor:pointer}
+    .err{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.28);padding:10px;border-radius:14px;margin:10px 0}
+    .small{margin-top:10px;font-size:12px;color:#b6bfd6}
+    a{color:#f3f4f6}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Connexion</h1>
+    <p>Accède à ton dashboard Soyons riche.</p>
+
+    {% if form.errors %}
+      <div class="err">Identifiants invalides. Réessaie.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <label for="id_username">Nom d’utilisateur</label>
+      {{ form.username }}
+
+      <label for="id_password">Mot de passe</label>
+      {{ form.password }}
+
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+
+    <div class="small">
+      Besoin d’un compte ? Crée un utilisateur via <a href="/admin/">l’admin</a>.
+    </div>
+  </div>
+</body>
+</html>

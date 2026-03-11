@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Supprimer</title></head>
+<body style="font-family:system-ui; margin:24px;">
+  <h1>Supprimer la transaction ?</h1>
+  <p>
+    <b>{{ tx.date }}</b> — {{ tx.kind }} — {{ tx.category.name }} — {{ tx.amount }} $
+    {% if tx.note %} ({{ tx.note }}){% endif %}
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'finance:dashboard' %}">Annuler</a>
+  </form>
+</body>
+</html>

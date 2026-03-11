@@ -1,0 +1,58 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Ajouter une catégorie – Soyons riche{% endblock %}
+
+{% block content %}
+  <div class="topbar">
+    <div class="brand">
+      <div class="tag">Soyons riche</div>
+      <h1>Ajouter une catégorie</h1>
+      <div class="sub">Crée une catégorie income ou expense.</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'finance:dashboard' %}">← Retour dashboard</a>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Formulaire</h2>
+        <span class="pill"><span class="dot"></span> base</span>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Nom</label>
+          {{ form.name }}
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Type</label>
+          {{ form.kind }}
+          <div class="muted small" style="margin-top:6px;">
+            <span class="pill"><span class="dot good"></span> income</span>
+            <span class="pill"><span class="dot bad"></span> expense</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn primary" type="submit">✅ Créer</button>
+          <a class="btn" href="{% url 'finance:dashboard' %}">Annuler</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Conseil</h2>
+        <span class="pill"><span class="dot"></span> pro</span>
+      </div>
+      <div class="muted">
+        Garde ça simple au début : 8–12 catégories max.
+      </div>
+    </div>
+  </div>
+{% endblock %}

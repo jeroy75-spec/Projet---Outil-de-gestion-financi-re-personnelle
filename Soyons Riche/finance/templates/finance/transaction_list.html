@@ -1,0 +1,180 @@
+{% extends "finance/base.html" %}
+{% load static %}
+
+{% block title %}Transactions — Soyons riche{% endblock %}
+
+{% block content %}
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="tag">Soyons riche</div>
+      <h1>Transactions</h1>
+      <div class="sub">Liste complète • filtres • export • pagination</div>
+    </div>
+
+    <div class="actions">
+      <a class="btn primary" href="{% url 'finance:add_transaction' %}">＋ Ajouter</a>
+      <a class="btn" href="{% url 'finance:export_transactions_csv' %}?{{ request.GET.urlencode }}">⬇ Export CSV</a>
+      <a class="btn ghost" href="{% url 'finance:dashboard' %}">← Dashboard</a>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card kpi">
+      <div class="label">Revenus (filtre)</div>
+      <div class="value good">{{ totals.income|default:0|floatformat:2 }} $</div>
+      <div class="subline">
+        <span class="muted">Tx income: <span class="amount">{{ totals.income_count|default:0 }}</span></span>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Dépenses (filtre)</div>
+      <div class="value bad">{{ totals.expense|default:0|floatformat:2 }} $</div>
+      <div class="subline">
+        <span class="muted">Tx expense: <span class="amount">{{ totals.expense_count|default:0 }}</span></span>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Net (filtre)</div>
+      <div class="value {% if totals.net >= 0 %}good{% else %}bad{% endif %}">
+        {{ totals.net|default:0|floatformat:2 }} $
+      </div>
+      <div class="subline">
+        <span class="muted">Résultats: <span class="amount">{{ page_obj.paginator.count|default:0 }}</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Filtres</h2>
+      <span class="pill"><span class="dot"></span> serveur</span>
+    </div>
+
+    <form method="get" class="filters">
+      <div class="field">
+        <label>Recherche</label>
+        <input name="q" value="{{ request.GET.q|default:'' }}" placeholder="note, catégorie, montant…" />
+      </div>
+
+      <div class="field">
+        <label>Type</label>
+        <select name="kind">
+          <option value="" {% if not request.GET.kind %}selected{% endif %}>Tous</option>
+          <option value="income" {% if request.GET.kind == 'income' %}selected{% endif %}>income</option>
+          <option value="expense" {% if request.GET.kind == 'expense' %}selected{% endif %}>expense</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Catégorie</label>
+        <select name="category">
+          <option value="" {% if not request.GET.category %}selected{% endif %}>Toutes</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if request.GET.category == c.id|stringformat:"s" %}selected{% endif %}>
+              {{ c.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Date de</label>
+        <input type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}">
+      </div>
+
+      <div class="field">
+        <label>Date à</label>
+        <input type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}">
+      </div>
+
+      <div class="field" style="flex:0; min-width:auto;">
+        <label>&nbsp;</label>
+        <button class="btn primary" type="submit">Appliquer</button>
+      </div>
+
+      <div class="field" style="flex:0; min-width:auto;">
+        <label>&nbsp;</label>
+        <a class="btn ghost" href="{% url 'finance:transaction_list' %}">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <div class="card-head">
+      <h2>Résultats</h2>
+      <span class="pill"><span class="dot"></span> page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    </div>
+
+    {% if page_obj.object_list %}
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Catégorie</th>
+              <th>Note</th>
+              <th>Montant</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in page_obj.object_list %}
+              <tr>
+                <td>{{ t.date }}</td>
+                <td>
+                  {% if t.kind == 'income' %}
+                    <span class="pill"><span class="dot good"></span> income</span>
+                  {% else %}
+                    <span class="pill"><span class="dot bad"></span> expense</span>
+                  {% endif %}
+                </td>
+                <td><b>{{ t.category.name }}</b></td>
+                <td class="muted">{% if t.note %}{{ t.note }}{% else %}<span class="small">—</span>{% endif %}</td>
+                <td class="amount {% if t.kind == 'income' %}good{% else %}bad{% endif %}">
+                  {% if t.kind == 'income' %}+{% else %}-{% endif %}
+                  {{ t.amount|floatformat:2 }} $
+                </td>
+                <td>
+                  <a class="btn danger small js-del" href="{% url 'finance:delete_transaction' t.id %}">Supprimer</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="row" style="margin-top:12px;">
+        <div class="muted small">
+          {{ page_obj.paginator.count }} résultat(s) • {{ page_obj.start_index }}–{{ page_obj.end_index }}
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          {% if page_obj.has_previous %}
+            <a class="btn ghost" href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">← Préc</a>
+          {% endif %}
+
+          {% if page_obj.has_next %}
+            <a class="btn ghost" href="?{% if request.GET.urlencode %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Suiv →</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="muted">Aucune transaction.</div>
+    {% endif %}
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll(".js-del").forEach(a => {
+    a.addEventListener("click", (e) => {
+      const ok = confirm("Supprimer cette transaction ? (Action irréversible)");
+      if (!ok) e.preventDefault();
+    });
+  });
+</script>
+{% endblock %}
